@@ -54,7 +54,7 @@
         <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.710" />
         <PackageReference Include="Soenneker.Extensions.List" Version="11.0.1020" />
         <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.167" />
-        <PackageReference Include="Soenneker.Utils.Case" Version="11.0.141" />
+        <PackageReference Include="Soenneker.Utils.Case" Version="11.0.142" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Blazor.TomSelect.TrimSmoke" />
@@ -63,6 +63,6 @@
         <PackageReference Include="Soenneker.Blazor.Extensions.IJSObjectReferences" Version="11.0.13" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.119" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.121" PrivateAssets="all" />
     </ItemGroup>
 </Project>

@@ -49,12 +49,12 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.158" />
         <PackageReference Include="Soenneker.Blazor.Extensions.EventCallback" Version="11.0.481" />
-        <PackageReference Include="Soenneker.Blazor.Utils.InteropEventListener" Version="11.0.4260" />
-        <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1917" />
+        <PackageReference Include="Soenneker.Blazor.Utils.InteropEventListener" Version="11.0.4261" />
+        <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1919" />
         <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.714" />
         <PackageReference Include="Soenneker.Extensions.List" Version="11.0.1022" />
-        <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.170" />
-        <PackageReference Include="Soenneker.Utils.Case" Version="11.0.145" />
+        <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.171" />
+        <PackageReference Include="Soenneker.Utils.Case" Version="11.0.147" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Blazor.TomSelect.TrimSmoke" />
@@ -63,6 +63,6 @@
         <PackageReference Include="Soenneker.Blazor.Extensions.IJSObjectReferences" Version="11.0.15" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.129" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.131" PrivateAssets="all" />
     </ItemGroup>
 </Project>

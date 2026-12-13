@@ -6,7 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1045" />
+        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1046" />
     </ItemGroup>
 
     <ItemGroup>

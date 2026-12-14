@@ -13,18 +13,18 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
         <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.1" PrivateAssets="all" />
-<PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.383">
+<PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.384">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.402">
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.404">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Soenneker.Blazor.Utils.Navigation" Version="11.0.1269" />
+        <PackageReference Include="Soenneker.Blazor.Utils.Navigation" Version="11.0.1270" />
         <PackageReference Include="Soenneker.Serilog.Sinks.Browser.Blazor" Version="11.0.488" />
-        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1049" />
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.413">
+        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1052" />
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.414">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

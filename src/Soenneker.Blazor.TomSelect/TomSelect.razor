@@ -269,7 +269,8 @@ else
     [JSInvokable("Invoke")]
     public async Task OnItemSelectJs(string value)
     {
-        LogDebug($"Item selected: {value}");
+        if (Debug)
+            LogDebug($"Item selected: {value}");
 
         TItem? item = ToItemFromValue(value);
 
@@ -303,10 +304,7 @@ else
         List<TomSelectOption> options = CreateOptionsFromItems(items);
 
         // Add loaded options to working options so they can be found by ToItemFromValue
-        foreach (TomSelectOption option in options)
-        {
-            TryAddOption(option);
-        }
+        TrackOptions(options, false);
 
         // Attach async-rendered HTML if provided
         if (RenderOptionHtmlAsync != null || RenderItemHtmlAsync != null)
@@ -350,19 +348,12 @@ else
 
         List<TomSelectOption> tomSelectOptions = CreateOptionsFromItems(dedupedItems);
 
-        List<TomSelectOption> dedupedOptions = tomSelectOptions.RemoveDuplicates(c => c.Value)
-                                                               .ToList();
-
-        for (var i = 0; i < dedupedOptions.Count; i++)
-        {
-            TomSelectOption dedupedOption = dedupedOptions[i];
-            TryAddOption(dedupedOption);
-        }
+        TrackOptions(tomSelectOptions, true);
 
         CancellationToken linked = CancellationToken.Link(cancellationToken, out CancellationTokenSource? cts);
 
         using (cts)
-            await TomSelectInterop.AddOptions(Id!, dedupedOptions, userCreated, linked, JsonContext);
+            await TomSelectInterop.AddOptions(Id!, tomSelectOptions, userCreated, linked, JsonContext);
     }
 
     public async ValueTask UpdateOption(string value, TItem item, CancellationToken cancellationToken = default)
@@ -463,16 +454,23 @@ else
         }
     }
 
-    private List<string> ConvertItemsToListString(IEnumerable<TItem> items)
+    private List<string> ConvertItemsToListString(List<TItem> items)
     {
-        return items.Select(ToValueFromItem)
-                    .Where(value => !value.IsNullOrEmpty())
-                    .ToList()!;
+        var values = new List<string>(items.Count);
+        foreach (TItem item in items)
+        {
+            string? value = ToValueFromItem(item);
+            if (!value.IsNullOrEmpty())
+                values.Add(value);
+        }
+
+        return values;
     }
 
     private List<TomSelectOption> CreateOptionsFromItems(IEnumerable<TItem> items)
     {
-        var tomSelectOptions = new List<TomSelectOption>();
+        items.TryGetNonEnumeratedCount(out int count);
+        var tomSelectOptions = new List<TomSelectOption>(count);
 
         foreach (TItem item in items)
         {
@@ -505,17 +503,6 @@ else
         };
 
         return tomSelectOption;
-    }
-
-    private TItem? ToItemFromText(string text)
-    {
-        foreach (TomSelectOption option in _workingOptions)
-        {
-            if (option.Value == text)
-                return (TItem)option.Item!;
-        }
-
-        return default;
     }
 
     private TItem? ToItemFromValue(string value)
@@ -569,14 +556,16 @@ else
             }
             else
             {
-                LogDebug($"Item creation is disabled, ignoring new option: {valueOrText}");
+                if (Debug)
+                    LogDebug($"Item creation is disabled, ignoring new option: {valueOrText}");
             }
         }
     }
 
     private async ValueTask OnOptionCreated_internal(string value)
     {
-        LogDebug($"Adding new option ({value}) ...");
+        if (Debug)
+            LogDebug($"Adding new option ({value}) ...");
 
         TItem item = await CreateItemFromValue(value);
 
@@ -606,7 +595,8 @@ else
             }
         }
 
-        LogWarning($"Item ({valueOrText}) was not found in Items list, cannot remove");
+        if (Debug)
+            LogWarning($"Item ({valueOrText}) was not found in Items list, cannot remove");
     }
 
     private void OnOptionClear_internal()
@@ -822,6 +812,52 @@ else
             await TomSelectInterop.ClearItems(Id!, silent, linked);
     }
 
+    private void TrackOptions(List<TomSelectOption> options, bool deduplicate)
+    {
+        int previousCount = _workingOptions.Count;
+        if (options.Count <= 1)
+        {
+            if (options.Count == 1)
+                TryAddOption(options[0]);
+
+            return;
+        }
+
+        // Options are mutable and returned to callers. Index their current values only for this batch.
+        var values = new Dictionary<string, bool>(previousCount + options.Count);
+        foreach (TomSelectOption existing in _workingOptions)
+        {
+            if (existing.Value is not null)
+                values.TryAdd(existing.Value, false);
+        }
+
+        int kept = 0;
+        for (int i = 0; i < options.Count; i++)
+        {
+            TomSelectOption option = options[i];
+            if (values.TryAdd(option.Value, true))
+                _workingOptions.Add(option);
+            else
+            {
+                if (deduplicate && values[option.Value])
+                    continue;
+
+                values[option.Value] = true;
+                Logger.LogWarning("Option with value {Value} already exists, skipping add", option.Value);
+            }
+
+            if (deduplicate)
+            {
+                if (kept != i)
+                    options[kept] = option;
+                kept++;
+            }
+        }
+
+        if (deduplicate && kept < options.Count)
+            options.RemoveRange(kept, options.Count - kept);
+    }
+
     private bool TryAddOption(TomSelectOption? tomSelectOption)
     {
         if (tomSelectOption == null)
@@ -830,10 +866,14 @@ else
             return false;
         }
 
-        LogDebug($"Trying to add option: {tomSelectOption.Text}, {tomSelectOption.Value} ...");
+        if (Debug)
+            LogDebug($"Trying to add option: {tomSelectOption.Text}, {tomSelectOption.Value} ...");
 
-        if (_workingOptions.Contains(c => c.Value == tomSelectOption.Value))
+        foreach (TomSelectOption existing in _workingOptions)
         {
+            if (existing.Value != tomSelectOption.Value)
+                continue;
+
             Logger.LogWarning("Option with value {Value} already exists, skipping add", tomSelectOption.Value);
             return false;
         }
@@ -851,7 +891,8 @@ else
             return AddItemType.Error;
         }
 
-        LogDebug($"Trying to add item: {valueOrText} ...");
+        if (Debug)
+            LogDebug($"Trying to add item: {valueOrText} ...");
 
         TItem? item = default;
 
@@ -867,7 +908,8 @@ else
 
         if (item == null)
         {
-            LogWarning($"Item ({valueOrText}) could not be found in existing options, must be a new option, skipping add");
+            if (Debug)
+                LogWarning($"Item ({valueOrText}) could not be found in existing options, must be a new option, skipping add");
             return AddItemType.NewOption;
         }
 
@@ -878,7 +920,8 @@ else
 
             if (value == valueOrText)
             {
-                LogWarning($"Item ({valueOrText}) already exists, skipping add");
+                if (Debug)
+                    LogWarning($"Item ({valueOrText}) already exists, skipping add");
                 return AddItemType.Error;
             }
         }
@@ -899,9 +942,11 @@ else
     {
         LogDebug("Cleaning Items...");
 
-        var cleaned = new Dictionary<string, TItem>();
+        if (_workingItems.Count == 0)
+            return;
 
-        var requiresSync = false;
+        var seen = new HashSet<string>(_workingItems.Count);
+        int kept = 0;
 
         for (var workingItemIndex = 0; workingItemIndex < _workingItems.Count; workingItemIndex++)
         {
@@ -911,21 +956,25 @@ else
             if (value.IsNullOrEmpty())
             {
                 LogWarning("Item value was null, removing from Items");
-                requiresSync = true;
                 continue;
             }
 
-            if (!cleaned.TryAdd(value, item))
+            if (!seen.Add(value))
             {
-                LogWarning($"Item with value {value} already exists, removing from Items");
-                requiresSync = true;
+                if (Debug)
+                    LogWarning($"Item with value {value} already exists, removing from Items");
+                continue;
             }
+
+            if (kept != workingItemIndex)
+                _workingItems[kept] = item;
+            kept++;
         }
 
-        if (requiresSync)
+        if (kept < _workingItems.Count)
         {
             LogDebug("Clean requires a resync of Items");
-            _workingItems = cleaned.Values.ToList();
+            _workingItems.RemoveRange(kept, _workingItems.Count - kept);
             await SyncItems();
         }
     }

@@ -272,16 +272,16 @@ else
         if (Debug)
             LogDebug($"Item selected: {value}");
 
-        TItem? item = ToItemFromValue(value);
-
-        if (item != null)
+        if (TryFindItem(value, false, out TItem item))
         {
-            // Add the item to working items if it's not already there
-            if (_workingItems.All(i => ToValueFromItem(i) != value))
+            foreach (TItem existing in _workingItems)
             {
-                _workingItems.Add(item);
-                await SyncItems();
+                if (ToValueFromItem(existing) == value)
+                    return;
             }
+
+            _workingItems.Add(item);
+            await SyncItems();
         }
     }
 
@@ -303,7 +303,7 @@ else
 
         List<TomSelectOption> options = CreateOptionsFromItems(items);
 
-        // Add loaded options to working options so they can be found by ToItemFromValue
+        // Add loaded options to working options so they can be found by TryFindItem
         TrackOptions(options, false);
 
         // Attach async-rendered HTML if provided
@@ -376,9 +376,7 @@ else
 
     public ValueTask AddItem(string value, bool silent = false, CancellationToken cancellationToken = default)
     {
-        TItem? item = ToItemFromValue(value);
-
-        if (item == null)
+        if (!TryFindItem(value, false, out TItem item))
             return ValueTask.CompletedTask;
 
         return AddItem(item, silent, cancellationToken);
@@ -401,11 +399,17 @@ else
 
     public ValueTask AddItems(IEnumerable<string> value, bool silent = false, CancellationToken cancellationToken = default)
     {
-        IEnumerable<TItem> items = value.Select(ToItemFromValue)
-                                        .Where(item => item != null)
-                                        .Select(item => item!);
+        ArgumentNullException.ThrowIfNull(value);
+        return AddItems(ResolveItems(value), silent, cancellationToken);
+    }
 
-        return AddItems(items, silent, cancellationToken);
+    private IEnumerable<TItem> ResolveItems(IEnumerable<string> values)
+    {
+        foreach (string value in values)
+        {
+            if (TryFindItem(value, false, out TItem item))
+                yield return item;
+        }
     }
 
     private ValueTask AddItemsToDom(IEnumerable<string> values, bool silent, CancellationToken cancellationToken)
@@ -415,21 +419,26 @@ else
 
     private ValueTask AddItemsToDom(IEnumerable<TItem> items, bool silent, CancellationToken cancellationToken)
     {
-        IEnumerable<string> values = items.Select(ToValueFromItem)
-                                          .Where(v => v != null)
-                                          .Select(v => v!);
+        return TomSelectInterop.AddItems(Id!, ResolveValues(items), silent, cancellationToken);
+    }
 
-        return TomSelectInterop.AddItems(Id!, values, silent, cancellationToken);
+    private IEnumerable<string> ResolveValues(IEnumerable<TItem> items)
+    {
+        foreach (TItem item in items)
+        {
+            string? value = ToValueFromItem(item);
+            if (value is not null)
+                yield return value;
+        }
     }
 
     public async ValueTask AddItems(IEnumerable<TItem> items, bool silent = false, CancellationToken cancellationToken = default)
     {
-        if (items.IsNullOrEmpty())
-        {
+        if (items is null || (items.TryGetNonEnumeratedCount(out int count) && count == 0))
             return;
-        }
 
-        List<string> values = [];
+        var values = new List<string>(count);
+        bool any = false;
 
         CancellationToken linked = CancellationToken.Link(cancellationToken, out CancellationTokenSource? cts);
 
@@ -437,6 +446,7 @@ else
         {
             foreach (TItem item in items)
             {
+                any = true;
                 string? value = ToValueFromItem(item);
 
                 if (value != null)
@@ -450,7 +460,8 @@ else
                 }
             }
 
-            await AddItemsToDom(values, silent, linked);
+            if (any)
+                await AddItemsToDom(values, silent, linked);
         }
     }
 
@@ -505,15 +516,19 @@ else
         return tomSelectOption;
     }
 
-    private TItem? ToItemFromValue(string value)
+    private bool TryFindItem(string value, bool matchText, out TItem item)
     {
         foreach (TomSelectOption option in _workingOptions)
         {
-            if (option.Value == value)
-                return (TItem)option.Item!;
+            if (option.Value == value || (matchText && option.Text == value))
+            {
+                item = (TItem)option.Item!;
+                return item is not null;
+            }
         }
 
-        return default;
+        item = default!;
+        return false;
     }
 
     private string? ToValueFromItem(TItem item)
@@ -589,7 +604,7 @@ else
 
             if (value == valueOrText)
             {
-                _workingItems.Remove(item);
+                _workingItems.RemoveAt(i);
                 await SyncItems();
                 return;
             }
@@ -666,9 +681,7 @@ else
 
         await AddEventListener<string>(GetJsEventName(nameof(OnItemSelect)), async str =>
         {
-            TItem? item = ToItemFromValue(str);
-
-            if (item != null)
+            if (TryFindItem(str, false, out TItem item))
             {
                 TomSelectOption? option = CreateOptionFromItem(item);
 
@@ -894,19 +907,7 @@ else
         if (Debug)
             LogDebug($"Trying to add item: {valueOrText} ...");
 
-        TItem? item = default;
-
-        for (var optionIndex = 0; optionIndex < _workingOptions.Count; optionIndex++)
-        {
-            TomSelectOption option = _workingOptions[optionIndex];
-            if (option.Value == valueOrText || option.Text == valueOrText)
-            {
-                item = (TItem)option.Item!;
-                break;
-            }
-        }
-
-        if (item == null)
+        if (!TryFindItem(valueOrText, true, out TItem item))
         {
             if (Debug)
                 LogWarning($"Item ({valueOrText}) could not be found in existing options, must be a new option, skipping add");

@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using Soenneker.Blazor.TomSelect.Abstract;
 using Soenneker.Tests.HostedUnit;
 
@@ -14,8 +16,11 @@ public class TomSelectInteropTests : HostedUnitTest
     }
 
     [Test]
-    public void Default()
-    { 
-    
+    public async Task Missing_integer_option_does_not_select_zero()
+    {
+        await using var component = new TomSelect<int, int>();
+        await component.OnItemSelectJs("missing");
+        if (component.Items is { Count: > 0 })
+            throw new InvalidOperationException("A missing option must not select the default integer value.");
     }
 }

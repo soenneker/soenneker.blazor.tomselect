@@ -30,6 +30,9 @@ public sealed class TomSelectInterop : ITomSelectInterop
     private readonly AsyncInitializer<bool> _scriptInitializer;
     private readonly AsyncInitializer<StyleResourceOptions> _styleInitializer;
 
+    private static readonly object _true = true;
+    private static readonly object _false = false;
+
     private const string _modulePath = "_content/Soenneker.Blazor.TomSelect/js/tomselectinterop.min.js";
 
     private const string _bootstrap5CdnStylePath =
@@ -198,7 +201,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
         using (source)
             await InvokeVoidAsync("addOption", linked, elementId,
                 JsonSerializer.SerializeToElement(tomSelectOption, GetJsonTypeInfo<TomSelectOption>(jsonContext)),
-                userCreated);
+                userCreated ? _true : _false);
     }
 
     public async ValueTask AddOptions(string elementId, IEnumerable<TomSelectOption> data, bool userCreated = false,
@@ -210,7 +213,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
         using (source)
             await InvokeVoidAsync("addOptions", linked, elementId,
                 JsonSerializer.SerializeToElement(data, GetJsonTypeInfo<IEnumerable<TomSelectOption>>(jsonContext)),
-                userCreated);
+                userCreated ? _true : _false);
     }
 
     public async ValueTask UpdateOption(string elementId, string value, TomSelectOption data,
@@ -240,7 +243,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
             _cancellationScope.CancellationToken.Link(cancellationToken, out CancellationTokenSource? source);
 
         using (source)
-            await InvokeVoidAsync("refreshOptions", linked, elementId, triggerDropdown);
+            await InvokeVoidAsync("refreshOptions", linked, elementId, triggerDropdown ? _true : _false);
     }
 
     public async ValueTask ClearOptions(string elementId, CancellationToken cancellationToken = default)
@@ -259,7 +262,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
             _cancellationScope.CancellationToken.Link(cancellationToken, out CancellationTokenSource? source);
 
         using (source)
-            await InvokeVoidAsync("clearItems", linked, elementId, silent);
+            await InvokeVoidAsync("clearItems", linked, elementId, silent ? _true : _false);
     }
 
     public async ValueTask ClearAndAddItems(string elementId, IEnumerable<string> values, bool silent = false,
@@ -270,7 +273,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
 
         using (source)
             await InvokeVoidAsync("clearAndAddItems", linked, elementId,
-                JsonSerializer.SerializeToElement(values, LibraryJsonContext.Default.IEnumerableString), silent);
+                JsonSerializer.SerializeToElement(values, LibraryJsonContext.Default.IEnumerableString), silent ? _true : _false);
     }
 
     public async ValueTask ClearAndAddOptions(string elementId, IEnumerable<TomSelectOption> data, bool silent = false,
@@ -282,7 +285,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
         using (source)
             await InvokeVoidAsync("clearAndAddOptions", linked, elementId,
                 JsonSerializer.SerializeToElement(data, GetJsonTypeInfo<IEnumerable<TomSelectOption>>(jsonContext)),
-                silent);
+                silent ? _true : _false);
     }
 
     public async ValueTask AddItem(string elementId, string value, bool silent = false,
@@ -292,7 +295,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
             _cancellationScope.CancellationToken.Link(cancellationToken, out CancellationTokenSource? source);
 
         using (source)
-            await InvokeVoidAsync("addItem", linked, elementId, value, silent);
+            await InvokeVoidAsync("addItem", linked, elementId, value, silent ? _true : _false);
     }
 
     public async ValueTask AddItems(string elementId, IEnumerable<string> values, bool silent = false,
@@ -303,7 +306,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
 
         using (source)
             await InvokeVoidAsync("addItems", linked, elementId,
-                JsonSerializer.SerializeToElement(values, LibraryJsonContext.Default.IEnumerableString), silent);
+                JsonSerializer.SerializeToElement(values, LibraryJsonContext.Default.IEnumerableString), silent ? _true : _false);
     }
 
     public async ValueTask RemoveItem(string elementId, string valueOrHtmlElement, bool silent = false,
@@ -313,7 +316,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
             _cancellationScope.CancellationToken.Link(cancellationToken, out CancellationTokenSource? source);
 
         using (source)
-            await InvokeVoidAsync("removeItem", linked, elementId, valueOrHtmlElement, silent);
+            await InvokeVoidAsync("removeItem", linked, elementId, valueOrHtmlElement, silent ? _true : _false);
     }
 
     public async ValueTask RefreshItems(string elementId, CancellationToken cancellationToken = default)
@@ -443,7 +446,7 @@ public sealed class TomSelectInterop : ITomSelectInterop
 
         using (source)
             await InvokeVoidAsync("setValue", linked, elementId,
-                JsonSerializer.SerializeToElement(value, GetJsonTypeInfo<TomSelectOption>(jsonContext)), silent);
+                JsonSerializer.SerializeToElement(value, GetJsonTypeInfo<TomSelectOption>(jsonContext)), silent ? _true : _false);
     }
 
     public async ValueTask<TomSelectOption> GetValue(string elementId, CancellationToken cancellationToken = default,

@@ -31,6 +31,19 @@ namespace Soenneker.Blazor.TomSelect;
 [JsonSerializable(typeof(object[]))]
 internal partial class LibraryJsonContext : JsonSerializerContext
 {
+    // The metadata context needs a visible converter declaration before enum source generation.
+    internal static T ReadEnum<T>(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options, JsonConverter<T> converter, string error)
+    {
+        try
+        {
+            return converter.Read(ref reader, type, options)!;
+        }
+        catch (JsonException)
+        {
+            throw new JsonException(error);
+        }
+    }
+
     internal static JsonTypeInfo<T> Get<T>() =>
         (JsonTypeInfo<T>)(Default.GetTypeInfo(typeof(T)) ?? throw new NotSupportedException($"No generated JSON metadata for {typeof(T)}."));
 
@@ -53,8 +66,10 @@ internal partial class LibraryJsonContext : JsonSerializerContext
 
 internal sealed class AddItemTypeMetadataConverter : JsonConverter<Enums.AddItemType>
 {
+    private static readonly Enums.AddItemTypeJsonConverter _converter = new();
+
     public override Enums.AddItemType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        reader.TokenType == JsonTokenType.String && Enums.AddItemType.TryFromValue(reader.GetString(), out var value) ? value : throw new JsonException("Unknown AddItemType value.");
+        LibraryJsonContext.ReadEnum(ref reader, typeToConvert, options, _converter, "Unknown AddItemType value.");
 
     public override void Write(Utf8JsonWriter writer, Enums.AddItemType value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.Value);
@@ -62,8 +77,10 @@ internal sealed class AddItemTypeMetadataConverter : JsonConverter<Enums.AddItem
 
 internal sealed class TomSelectPluginTypeMetadataConverter : JsonConverter<Enums.TomSelectPluginType>
 {
+    private static readonly Enums.TomSelectPluginTypeJsonConverter _converter = new();
+
     public override Enums.TomSelectPluginType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        reader.TokenType == JsonTokenType.String && Enums.TomSelectPluginType.TryFromValue(reader.GetString(), out var value) ? value : throw new JsonException("Unknown TomSelectPluginType value.");
+        LibraryJsonContext.ReadEnum(ref reader, typeToConvert, options, _converter, "Unknown TomSelectPluginType value.");
 
     public override void Write(Utf8JsonWriter writer, Enums.TomSelectPluginType value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.Value);

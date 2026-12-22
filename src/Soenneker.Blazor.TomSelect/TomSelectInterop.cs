@@ -521,7 +521,9 @@ public sealed class TomSelectInterop : ITomSelectInterop
 
         using (source)
         {
-            string identifier = functionName.Replace("TomSelectInterop.", "");
+            string identifier = functionName is "addEventListener" or "TomSelectInterop.addEventListener"
+                ? "addEventListener"
+                : functionName.Replace("TomSelectInterop.", "");
             await InvokeVoidAsync(identifier, linked, elementId, eventName, dotNetCallback);
         }
     }

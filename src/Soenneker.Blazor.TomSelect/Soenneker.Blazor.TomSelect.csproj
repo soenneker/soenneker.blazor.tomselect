@@ -50,7 +50,7 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.166" />
         <PackageReference Include="Soenneker.Blazor.Extensions.EventCallback" Version="11.0.482" />
-        <PackageReference Include="Soenneker.Blazor.Utils.InteropEventListener" Version="11.0.4287" />
+        <PackageReference Include="Soenneker.Blazor.Utils.InteropEventListener" Version="11.0.4289" />
         <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1982" />
         <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.733" />
         <PackageReference Include="Soenneker.Extensions.List" Version="11.0.1030" />

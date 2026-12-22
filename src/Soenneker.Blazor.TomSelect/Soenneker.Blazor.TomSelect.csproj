@@ -56,7 +56,7 @@
         <PackageReference Include="Soenneker.Extensions.List" Version="11.0.1028" />
         <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.195" />
         <PackageReference Include="Soenneker.Utils.Case" Version="11.0.159" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2868" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2872" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Blazor.TomSelect.TrimSmoke" />
